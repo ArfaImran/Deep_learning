@@ -1,0 +1,178 @@
+{
+  "protocol": "Ten-second single-lead strips rendered from held-out MIT-BIH signals",
+  "images": 21,
+  "completed": 21,
+  "median_correlation": 0.9763,
+  "paired_predictions": 221,
+  "label_agreements": 189,
+  "results": [
+    {
+      "record": 100,
+      "correlation": 0.9248,
+      "coverage": 0.9903,
+      "compared": 11,
+      "agreed": 11,
+      "source_beats": 11
+    },
+    {
+      "record": 103,
+      "correlation": 0.949,
+      "coverage": 0.9931,
+      "compared": 9,
+      "agreed": 9,
+      "source_beats": 9
+    },
+    {
+      "record": 105,
+      "correlation": 0.9882,
+      "coverage": 1.0,
+      "compared": 12,
+      "agreed": 12,
+      "source_beats": 12
+    },
+    {
+      "record": 111,
+      "correlation": 0.9804,
+      "coverage": 1.0,
+      "compared": 10,
+      "agreed": 4,
+      "source_beats": 10
+    },
+    {
+      "record": 113,
+      "correlation": 0.9689,
+      "coverage": 0.9965,
+      "compared": 7,
+      "agreed": 6,
+      "source_beats": 7
+    },
+    {
+      "record": 117,
+      "correlation": 0.9763,
+      "coverage": 1.0,
+      "compared": 7,
+      "agreed": 3,
+      "source_beats": 7
+    },
+    {
+      "record": 121,
+      "correlation": 0.9918,
+      "coverage": 1.0,
+      "compared": 8,
+      "agreed": 8,
+      "source_beats": 8
+    },
+    {
+      "record": 123,
+      "correlation": 0.9455,
+      "coverage": 0.9958,
+      "compared": 6,
+      "agreed": 5,
+      "source_beats": 6
+    },
+    {
+      "record": 200,
+      "correlation": 0.988,
+      "coverage": 1.0,
+      "compared": 13,
+      "agreed": 13,
+      "source_beats": 14
+    },
+    {
+      "record": 210,
+      "correlation": 0.9847,
+      "coverage": 1.0,
+      "compared": 14,
+      "agreed": 14,
+      "source_beats": 14
+    },
+    {
+      "record": 212,
+      "correlation": 0.9642,
+      "coverage": 1.0,
+      "compared": 13,
+      "agreed": 11,
+      "source_beats": 13
+    },
+    {
+      "record": 213,
+      "correlation": 0.974,
+      "coverage": 1.0,
+      "compared": 16,
+      "agreed": 14,
+      "source_beats": 16
+    },
+    {
+      "record": 214,
+      "correlation": 0.9901,
+      "coverage": 1.0,
+      "compared": 10,
+      "agreed": 6,
+      "source_beats": 10
+    },
+    {
+      "record": 219,
+      "correlation": 0.9764,
+      "coverage": 1.0,
+      "compared": 11,
+      "agreed": 11,
+      "source_beats": 11
+    },
+    {
+      "record": 221,
+      "correlation": 0.9781,
+      "coverage": 1.0,
+      "compared": 11,
+      "agreed": 11,
+      "source_beats": 11
+    },
+    {
+      "record": 222,
+      "correlation": 0.9492,
+      "coverage": 0.9979,
+      "compared": 11,
+      "agreed": 4,
+      "source_beats": 11
+    },
+    {
+      "record": 228,
+      "correlation": 0.9772,
+      "coverage": 1.0,
+      "compared": 10,
+      "agreed": 7,
+      "source_beats": 11
+    },
+    {
+      "record": 231,
+      "correlation": 0.9556,
+      "coverage": 1.0,
+      "compared": 8,
+      "agreed": 8,
+      "source_beats": 8
+    },
+    {
+      "record": 232,
+      "correlation": 0.9468,
+      "coverage": 0.9972,
+      "compared": 6,
+      "agreed": 4,
+      "source_beats": 9
+    },
+    {
+      "record": 233,
+      "correlation": 0.9889,
+      "coverage": 1.0,
+      "compared": 15,
+      "agreed": 15,
+      "source_beats": 15
+    },
+    {
+      "record": 234,
+      "correlation": 0.9665,
+      "coverage": 1.0,
+      "compared": 13,
+      "agreed": 13,
+      "source_beats": 13
+    }
+  ]
+}

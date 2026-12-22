@@ -1,0 +1,123 @@
+{
+  "test_beats": 47527,
+  "test_subjects": 21,
+  "label_switches": 660,
+  "label_switches_by_reference": {
+    "N": 387,
+    "S": 78,
+    "V": 195,
+    "F": 0
+  },
+  "observed_rr": {
+    "accuracy": 0.833,
+    "macro_f1": 0.4526,
+    "per_class": {
+      "N": {
+        "precision": 0.9373,
+        "recall": 0.8724,
+        "f1": 0.9037,
+        "support": 42159
+      },
+      "S": {
+        "precision": 0.0288,
+        "recall": 0.0859,
+        "f1": 0.0431,
+        "support": 1781
+      },
+      "V": {
+        "precision": 0.8984,
+        "recall": 0.8316,
+        "f1": 0.8637,
+        "support": 3200
+      },
+      "F": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 387
+      }
+    },
+    "confusion": [
+      [
+        36778,
+        5134,
+        237,
+        10
+      ],
+      [
+        1585,
+        153,
+        43,
+        0
+      ],
+      [
+        509,
+        30,
+        2661,
+        0
+      ],
+      [
+        365,
+        1,
+        21,
+        0
+      ]
+    ]
+  },
+  "neutral_rr": {
+    "accuracy": 0.8272,
+    "macro_f1": 0.4405,
+    "per_class": {
+      "N": {
+        "precision": 0.931,
+        "recall": 0.8711,
+        "f1": 0.9001,
+        "support": 42159
+      },
+      "S": {
+        "precision": 0.0194,
+        "recall": 0.0578,
+        "f1": 0.0291,
+        "support": 1781
+      },
+      "V": {
+        "precision": 0.8969,
+        "recall": 0.7775,
+        "f1": 0.8329,
+        "support": 3200
+      },
+      "F": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 387
+      }
+    },
+    "confusion": [
+      [
+        36724,
+        5175,
+        250,
+        10
+      ],
+      [
+        1663,
+        103,
+        15,
+        0
+      ],
+      [
+        692,
+        20,
+        2488,
+        0
+      ],
+      [
+        365,
+        1,
+        21,
+        0
+      ]
+    ]
+  }
+}

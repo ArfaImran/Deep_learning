@@ -1,0 +1,14 @@
+.venv
+.git
+.vercel
+.pytest_cache
+**/__pycache__
+**/*.pyc
+data
+docs
+runs
+tests
+*.zip
+*.log
+.env*
+.workspace

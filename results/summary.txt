@@ -1,0 +1,30 @@
+baseline        mlp                    F1 0.422 acc 0.847 S-rec 0.10 V-rec 0.86 F-rec 0.04
+baseline        cnn                    F1 0.436 acc 0.902 S-rec 0.00 V-rec 0.88 F-rec 0.01
+learning rate   lr_3e-3                F1 0.469 acc 0.930 S-rec 0.03 V-rec 0.93 F-rec 0.00
+learning rate   lr_3e-4                F1 0.320 acc 0.767 S-rec 0.01 V-rec 0.95 F-rec 0.00
+learning rate   lr_1e-4                F1 0.368 acc 0.852 S-rec 0.01 V-rec 0.93 F-rec 0.00
+optimizer       adamw_wd1e-4           F1 0.405 acc 0.888 S-rec 0.00 V-rec 0.92 F-rec 0.01
+optimizer       sgd_momentum           F1 0.472 acc 0.926 S-rec 0.06 V-rec 0.78 F-rec 0.00
+batch size      batch_64               F1 0.454 acc 0.893 S-rec 0.07 V-rec 0.95 F-rec 0.00
+batch size      batch_512              F1 0.453 acc 0.833 S-rec 0.09 V-rec 0.83 F-rec 0.00
+regularization  dropout_0              F1 0.408 acc 0.848 S-rec 0.06 V-rec 0.96 F-rec 0.00
+regularization  dropout_0.5            F1 0.333 acc 0.783 S-rec 0.02 V-rec 0.95 F-rec 0.00
+regularization  weight_decay_1e-4      F1 0.404 acc 0.900 S-rec 0.00 V-rec 0.94 F-rec 0.00
+regularization  no_batchnorm           F1 0.460 acc 0.931 S-rec 0.00 V-rec 0.81 F-rec 0.00
+data            no_augmentation        F1 0.444 acc 0.903 S-rec 0.01 V-rec 0.91 F-rec 0.00
+data            full_class_weights     F1 0.464 acc 0.849 S-rec 0.09 V-rec 0.78 F-rec 0.01
+data            no_class_weights       F1 0.443 acc 0.934 S-rec 0.00 V-rec 0.91 F-rec 0.00
+optimizer       no_lr_schedule         F1 0.377 acc 0.840 S-rec 0.01 V-rec 0.96 F-rec 0.01
+training length short_training         F1 0.377 acc 0.840 S-rec 0.01 V-rec 0.96 F-rec 0.01
+data            no_rr_features         F1 0.427 acc 0.914 S-rec 0.00 V-rec 0.86 F-rec 0.00
+architecture    small                  F1 0.422 acc 0.864 S-rec 0.11 V-rec 0.93 F-rec 0.00
+architecture    deep                   F1 0.433 acc 0.863 S-rec 0.05 V-rec 0.94 F-rec 0.00
+architecture    kernel_3               F1 0.417 acc 0.868 S-rec 0.08 V-rec 0.96 F-rec 0.00
+architecture    kernel_15              F1 0.460 acc 0.929 S-rec 0.04 V-rec 0.89 F-rec 0.00
+architecture    rr_branch              F1 0.474 acc 0.890 S-rec 0.30 V-rec 0.94 F-rec 0.00
+architecture    rr_branch_seed1        F1 0.616 acc 0.943 S-rec 0.75 V-rec 0.90 F-rec 0.00
+architecture    rr_branch_seed2        F1 0.480 acc 0.926 S-rec 0.15 V-rec 0.90 F-rec 0.00
+leakage demo    cnn_intra_patient      F1 0.886 acc 0.986 S-rec 0.91 V-rec 0.97 F-rec 0.92
+leakage demo    mlp_intra_patient      F1 0.875 acc 0.982 S-rec 0.84 V-rec 0.96 F-rec 0.84
+repeatability   cnn_seed1              F1 0.408 acc 0.858 S-rec 0.03 V-rec 0.93 F-rec 0.00
+repeatability   cnn_seed2              F1 0.454 acc 0.913 S-rec 0.03 V-rec 0.92 F-rec 0.00

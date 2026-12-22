@@ -1,0 +1,22 @@
+.venv/
+data/
+__pycache__/
+*.pyc
+.pytest_cache/
+.vercel/
+.env*
+.workspace/
+*.zip
+*.sqlite3
+*.sqlite3-*
+*.db
+*.log
+.coverage
+htmlcov/
+/vercel-release/
+/results/logs/
+/results/tests.txt
+/docs/members.json
+/docs/Phase1_Proposal.*
+/docs/Phase2_Report.*
+/docs/Project Announcement.pdf

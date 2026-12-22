@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Inspect single-lead ECG recordings and reproduce heartbeat classification research.">
+  <meta name="theme-color" content="#ffffff">
+  <title>Heartbeat | ECG Review</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/assets/workspace.css">
+  <script defer src="/assets/workspace.js"></script>
+  <script defer src="/assets/intake.js"></script>
+  <script defer src="/assets/clinical-review.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">Heartbeat</a>
+    <div class="account-bar" id="account-bar" hidden>
+      <span id="service-state" class="service-state" aria-live="polite">Checking engine</span>
+      <span id="account-name"></span><button class="outline" type="button" id="sign-out">Sign out</button>
+    </div>
+  </header>
+  <aside id="navigation" class="module-rail" hidden>
+    <nav aria-label="Laboratory modules">
+      <span class="rail-label">Workspace</span>
+      <button type="button" data-page="analysis" aria-current="page">Recording analysis</button>
+      <button type="button" data-page="cases">Review worklist</button>
+      <button type="button" data-page="subjects">Study subjects</button>
+      <button type="button" data-page="reports">Reports</button>
+      <span class="rail-label">Evaluation</span>
+      <button type="button" data-page="models">CNN model lab</button>
+      <button type="button" data-page="research">Benchmark evidence</button>
+      <a href="/docs" target="_blank" rel="noopener">API reference</a>
+      <button type="button" data-page="settings">Settings</button>
+    </nav>
+    <p>Single-lead ECG<br>360 Hz · N, S, V, F</p>
+  </aside>
+  <section class="access-page" id="access-page" aria-labelledby="access-title">
+    <div class="access-intro">
+      <h2>ECG review for researchers and evaluators</h2>
+      <p>Import a continuous ECG or choose a labelled reference. Inspect detected beats, withhold uncertain classifications, and annotate findings for a reviewed report.</p>
+      <p>Inputs include CSV, paired WFDB files and a manually calibrated single-lead ECG image.</p>
+    </div>
+    <div class="access-card">
+      <h1 id="access-title">Sign in to Heartbeat</h1>
+      <p>Open the workspace to analyze a recording and inspect the model's decisions.</p>
+      <form id="account-form">
+        <label>Username<input id="username" autocomplete="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9_.\-]+"></label>
+        <label>Password<input id="password" type="password" autocomplete="current-password" required maxlength="128"></label>
+        <p id="password-help" hidden>Use at least 12 characters.</p>
+        <button class="primary" type="submit" id="account-submit">Sign in</button>
+      </form>
+      <p id="account-status" class="status" aria-live="polite" hidden></p>
+      <button class="text-button" type="button" id="account-mode">Create an account</button>
+    </div>
+  </section>
+  <main id="workspace" hidden>
+    <section id="page-analysis">
+      <header class="page-header">
+        <div><h1>ECG recording review</h1><p>Inspect detected beats, review withheld predictions, and prepare a review report. Research use with de-identified ECGs.</p></div>
+        <button class="outline" id="new-recording" type="button">Clear recording</button>
+      </header>
+      <div class="workflow" aria-label="Recording state"><span id="workflow-intake" aria-current="step">1. Select recording</span><span id="workflow-review">2. Review beats</span><span id="workflow-export">3. Export results</span><strong id="recording-state" aria-live="polite">Awaiting recording</strong></div>
+      <section class="card intake" id="intake" aria-labelledby="intake-title">
+        <div class="card-heading"><div><h2 id="intake-title">Input and inference</h2><p>All three sources produce a one-dimensional signal for the classifier.</p></div></div>
+        <div class="source-menu" aria-label="Recording source">
+          <button type="button" data-source="reference" aria-pressed="true"><strong>Reference recording</strong><small>MIT-BIH waveform and expert labels</small></button>
+          <button type="button" data-source="upload" aria-pressed="false"><strong>Raw signal file</strong><small>CSV or TXT · one sample per row</small></button>
+          <button type="button" data-source="wfdb" aria-pressed="false"><strong>WFDB recording</strong><small>Paired .hea and .dat files</small></button>
+          <button type="button" data-source="image" aria-pressed="false"><strong>ECG image</strong><small>PNG or JPEG · crop and digitize one lead</small></button>
+        </div>
+        <div class="run-config">
+          <label>Primary checkpoint<select id="main-model" required disabled></select></label>
+          <label>Compare with<select id="compare-model" disabled><option value="">No comparison</option></select></label>
+          <button class="text-button" type="button" data-page="models">Inspect checkpoints</button>
+        </div>
+        <form id="reference-form" class="form-row">
+          <label>MIT-BIH record<select id="record" required></select></label>
+          <label>Start (s)<input id="start" type="number" min="0" max="115" step="0.1" value="0" required></label>
+          <label>Window<select id="duration"><option value="10">10 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds</option><option value="120">120 seconds</option></select></label>
+          <button class="primary" type="submit" disabled>Analyze recording</button>
+        </form>
+        <form id="upload-form" class="form-row" hidden>
+          <label class="file-input">ECG samples<input id="file" type="file" accept=".csv,.txt,text/csv,text/plain" required></label>
+          <label>Input rate (Hz)<input id="input-hz" type="number" min="100" max="1000" value="360" required></label>
+          <button class="primary" type="submit">Analyze upload</button>
+          <p class="form-note">Enter the original sampling rate. The model receives a resampled 360 Hz waveform.</p>
+        </form>
+        <form id="wfdb-form" class="form-row" hidden>
+          <label>WFDB header<input id="wfdb-header" type="file" accept=".hea" required></label>
+          <label>WFDB signal<input id="wfdb-data" type="file" accept=".dat" required></label>
+          <label>Lead<select id="wfdb-lead"><option>MLII</option><option>II</option><option>Lead II</option></select></label>
+          <button class="primary" type="submit">Analyze WFDB</button>
+          <p class="form-note">Formats 16 and 212, one paired data file, 5 seconds to 5 minutes. Lead and sampling rate are read from the header.</p>
+        </form>
+        <section id="image-form" hidden aria-labelledby="image-title">
+          <div class="form-row">
+            <label id="image-title">ECG strip image<input id="image-file" type="file" accept="image/png,image/jpeg,.png,.jpeg,.jpg"></label>
+            <button id="load-strip" class="outline" type="button">Load reference image</button>
+          </div>
+          <div id="image-workspace" hidden>
+            <div class="image-note"><p>Drag a crop around one dark waveform. Enter the actual time represented by that crop, then check the extracted line before running inference.</p>
+              <button id="reset-crop" class="outline" type="button">Reset crop</button></div>
+            <canvas id="strip-canvas" aria-label="ECG image and trace overlay"></canvas>
+            <form id="digitize-form" class="form-row">
+              <label>Crop duration (s)<input id="strip-seconds" type="number" min="5" max="30" step="0.01" required></label>
+              <label>Ink threshold<input id="strip-ink" type="number" min="50" max="220" value="140" required></label>
+              <button class="primary" type="submit">Extract waveform</button>
+              <button class="outline" id="classify-strip" type="button" disabled>Use trace and classify</button>
+            </form>
+            <p id="image-status" class="status" aria-live="polite" hidden></p>
+          </div>
+        </section>
+        <p id="status" class="status" aria-live="polite" hidden></p>
+      </section>
+      <section id="output" aria-labelledby="recording-title" hidden>
+        <div class="result-header">
+          <div><p class="eyebrow" id="source-label"></p><h2 id="recording-title" tabindex="-1"></h2></div>
+          <div class="export-actions"><label>Study subject<select id="run-subject"><option value="">Unassigned</option></select></label><button class="outline" id="save-case">Save to worklist</button><button class="primary" type="button" data-page="reports">Review report</button><button class="outline" id="export-csv">Download CSV</button><button class="outline" id="export-json">Download JSON</button></div>
+        </div>
+        <div class="metrics" id="metrics" aria-label="Recording summary"></div><section class="card comparison-card" id="comparison-result" hidden></section>
+        <p class="notice" id="quality" hidden></p>
+        <p class="notice finding-note">Beat categories and confidence are model outputs. Withheld beats require manual review. This workspace supports beat review for research.</p>
+        <div class="analysis-grid">
+          <section class="card waveform-card" aria-labelledby="wave-title">
+            <div class="card-heading"><div><h2 id="wave-title">ECG waveform</h2><p id="wave-range"></p></div>
+            <div class="segments" aria-label="Waveform display"><button data-wave="signal" aria-pressed="true">Filtered</button><button data-wave="raw" aria-pressed="false">Raw</button></div></div>
+            <canvas id="wave" role="img" aria-label="ECG waveform with beat markers. Select a beat from the results table to inspect it."></canvas>
+            <div id="legend" class="legend" aria-label="Beat class legend"></div>
+            <div class="timeline">
+              <button class="outline" id="prev" aria-label="Previous time window">Previous</button>
+              <label class="sr-only" for="viewport-start">Waveform start time</label><input id="viewport-start" type="range" min="0" max="0" step="0.1" value="0">
+              <button class="outline" id="next" aria-label="Next time window">Next</button>
+              <label class="sr-only" for="zoom">Visible duration</label><select id="zoom"><option value="5">5 s</option><option value="10" selected>10 s</option><option value="30">30 s</option><option value="all">Full recording</option></select>
+            </div>
+          </section>
+          <section class="card detail-card" aria-labelledby="beat-title"><h2 id="beat-title">Beat inspector</h2><p id="beat-position"></p><div id="beat-detail"></div>
+            <div class="inspector-actions" id="inspector-actions" hidden>
+              <button class="primary" type="button" id="mark-reviewed">Mark reviewed</button>
+              <button class="outline" type="button" id="next-flag">Next flagged beat</button>
+            </div>
+            <details id="timing-test" hidden><summary>Compare without RR timing cues</summary><div id="timing-detail"></div></details>
+            <details id="attention-detail" hidden><summary>Waveform sensitivity</summary>
+              <button class="outline" type="button" id="run-attention">Measure regional influence</button>
+              <p id="attention-status" aria-live="polite"></p><canvas id="attention-wave" role="img" aria-label="Waveform with regions shaded according to model sensitivity"></canvas>
+            </details>
+            <details id="annotation-detail" hidden><summary>Reviewer annotation</summary>
+              <label>Reviewed category<select id="manual-label"><option value="">Unassigned</option><option>N</option><option>S</option><option>V</option><option>F</option><option>Unclassifiable</option></select></label>
+              <label>Observation<textarea id="manual-note" maxlength="300" rows="2"></textarea></label>
+              <button class="outline" type="button" id="save-annotation">Record annotation</button>
+            </details>
+          </section>
+        </div>
+        <div class="analysis-grid">
+          <section class="card beats-card" aria-labelledby="table-title">
+            <div class="card-heading"><div><h2 id="table-title">Beat review queue</h2><p id="table-count" aria-live="polite"></p></div>
+            <label>Show<select id="filter"><option value="flagged">Requires review</option><option value="all">All classified beats</option><option value="reviewed">Reviewed</option><option value="ectopic">S, V and F</option><option value="N">N</option><option value="S">S</option><option value="V">V</option><option value="F">F</option><option value="mismatch">Reference disagreement</option><option value="model-mismatch">Checkpoint disagreement</option></select></label></div>
+            <div class="table-wrap"><table><thead><tr><th scope="col">Time</th><th scope="col">Prediction</th><th scope="col">Model score</th><th scope="col" id="reference-column">Reference</th><th scope="col">Review</th></tr></thead><tbody id="rows"></tbody></table></div>
+            <div class="pager"><button class="outline" id="page-prev">Previous</button><span id="page-count"></span><button class="outline" id="page-next">Next</button></div>
+          </section>
+          <section class="card trace-card" aria-labelledby="trace-title">
+            <h2 id="trace-title">Recording details</h2><dl id="record-details"></dl>
+            <details><summary>Processing parameters</summary><ol id="trace"></ol></details>
+          </section>
+        </div>
+      </section>
+    </section>
+    <section id="page-cases" hidden>
+      <header class="page-header"><div><h1>Review worklist</h1><p>Track review state and notes for results you choose to save.</p></div><button class="primary" type="button" data-page="analysis">Start analysis</button></header>
+      <p id="worklist-status" class="status" aria-live="polite" hidden></p>
+      <div class="analysis-grid">
+        <section class="card"><div class="card-heading"><h2>Saved reviews</h2><label>Status<select id="case-filter"><option value="">All</option><option value="open">Open</option><option value="in_review">In review</option><option value="closed">Closed</option></select></label></div>
+          <p id="cases-empty" hidden>Save a result from Recording analysis to start a review.</p>
+          <div class="table-wrap"><table><thead><tr><th>Review</th><th>Source</th><th>Checkpoint</th><th>State</th><th>Updated</th></tr></thead><tbody id="cases-rows"></tbody></table></div>
+        </section>
+        <section class="card" id="case-detail" hidden>
+          <h2 id="case-title"></h2><p id="case-summary"></p>
+          <form id="case-form" class="case-form">
+            <label>Review state<select id="case-state"><option value="open">Open</option><option value="in_review">In review</option><option value="closed">Closed</option></select></label>
+            <label>Review notes<textarea id="case-notes" maxlength="1000" rows="4" placeholder="Use de-identified notes."></textarea></label>
+            <button class="primary" type="submit">Save review</button>
+            <button class="outline" type="button" id="delete-case">Delete review</button>
+          </form>
+          <h3>Activity</h3><ol id="case-events"></ol>
+        </section>
+      </div>
+    </section>
+    <section id="page-subjects" hidden>
+      <header class="page-header"><div><h1>Study subjects</h1><p>Group review summaries under de-identified study codes.</p></div></header>
+      <section class="card"><form class="form-row" id="subject-form"><label>Study code<input id="subject-code" required minlength="2" maxlength="24" placeholder="STUDY-1042"></label><button class="primary" type="submit">Add subject</button></form>
+      <p id="subject-status" class="status" aria-live="polite" hidden></p><ul id="subject-list"></ul></section>
+    </section>
+    <section id="page-reports" hidden>
+      <header class="page-header"><div><h1>Reviewed analysis report</h1><p>Preview model findings, withheld beats, and reviewer observations before printing or saving a PDF.</p></div>
+        <button class="primary" type="button" id="print-report" disabled>Print or save PDF</button></header>
+      <section class="card" id="report-content" aria-live="polite"></section>
+    </section>
+    <section id="page-settings" hidden>
+      <header class="page-header"><div><h1>Account settings</h1><p>Manage your password and review data.</p></div></header>
+      <section class="card"><h2>Change password</h2>
+        <form id="password-change" class="case-form">
+          <label>Current password<input id="old-password" type="password" autocomplete="current-password" required maxlength="128"></label>
+          <label>New password<input id="new-password" type="password" autocomplete="new-password" minlength="12" required maxlength="128"></label>
+          <button class="primary" type="submit">Update password</button>
+        </form>
+        <p id="password-state" class="status" aria-live="polite" hidden></p>
+      </section>
+      <section class="card"><h2>Stored data</h2><p>Your worklist stores review metadata, notes and activity. ECG uploads and in-progress annotations stay in the current session. You can delete saved reviews in the worklist.</p><button type="button" class="text-button" data-page="cases">Open review worklist</button></section>
+    </section>
+    <section id="page-models" hidden>
+      <header class="page-header"><div><h1>CNN model lab</h1><p>Choose a trained configuration, inspect its architecture, and compare predictions on the same extracted beats.</p></div></header>
+      <section class="card"><div class="card-heading"><h2>Checkpoint catalog</h2><p>Metrics use the same subject-disjoint test cohort.</p></div>
+        <div class="table-wrap"><table><thead><tr><th>Checkpoint</th><th>Input features</th><th>Parameters</th><th>Macro-F1</th><th>Accuracy</th><th>Selection</th></tr></thead><tbody id="model-rows"></tbody></table></div>
+      </section>
+      <section class="card model-architecture"><div class="card-heading"><h2 id="architecture-title">Selected architecture</h2><button class="primary" type="button" data-page="analysis">Configure a run</button></div><ol id="architecture-flow"></ol><dl id="model-parameters"></dl></section>
+    </section>
+    <section id="page-research" hidden>
+      <header class="page-header"><div><h1>Benchmark evidence</h1><p>Review the training pipeline, the held-out results, and the limits of the classifier.</p></div></header>
+      <p id="research-status" class="status" aria-live="polite"></p>
+      <div id="research-content" hidden>
+        <div class="metrics" id="research-metrics"></div>
+        <div class="analysis-grid">
+          <section class="card research-card"><h2>Per-class test results</h2><p>Precision, recall and F1 on annotated beat windows.</p><div class="table-wrap"><table><thead><tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1</th><th>Support</th></tr></thead><tbody id="class-results"></tbody></table></div><p class="notice" id="model-limit"></p></section>
+          <section class="card research-card"><h2>Confusion matrix</h2><p>Rows are reference classes. Columns are predicted classes.</p><div class="table-wrap"><table id="confusion"></table></div></section>
+        </div>
+        <div class="analysis-grid">
+          <section class="card research-card"><h2>Validation during training</h2><p>Macro-F1 over N, S and V for the selected checkpoint.</p><canvas id="training-chart" role="img" aria-label="Validation macro-F1 by epoch"></canvas><p id="best-epoch"></p></section>
+          <section class="card research-card"><h2>Evaluation protocol</h2><ol class="protocol">
+            <li>Remove baseline drift with two median filters.</li><li>Detect R peaks, centre 256 samples on each peak and compute three RR ratios.</li>
+            <li>Run the 1D CNN and report four class scores for each eligible beat.</li><li>Keep subjects separate across training, validation and test. Exclude record 202 because its subject also appears in validation record 201.</li>
+          </ol><p>Reference agreement in the workspace uses detected peaks. The benchmark below uses expert-aligned windows.</p><a href="https://physionet.org/content/mitdb/1.0.0/" target="_blank" rel="noopener">MIT-BIH database on PhysioNet ↗</a></section>
+        </div>
+        <section class="card research-card" id="ablation-section"><h2>Timing sensitivity on held-out beats</h2>
+          <p id="ablation-description"></p>
+          <div class="table-wrap"><table><thead><tr><th>Input configuration</th><th>Macro-F1</th><th>Accuracy</th><th>S recall</th><th>V recall</th><th>F recall</th></tr></thead><tbody id="ablation-results"></tbody></table></div>
+        </section>
+        <section class="card research-card" id="image-evidence" hidden><h2>Image digitization checks</h2><p id="image-evidence-results"></p>
+          <p>The inputs were rendered from held-out recordings with a clean grid. Image and raw-signal predictions were paired within 100 ms. Agreement is measured against the raw-signal model output.</p></section>
+        <section class="card research-card"><div class="card-heading"><div><h2>Experiment registry</h2><p>Compare saved runs in their original evaluation cohorts.</p></div><label>Cohort<select id="experiment-split"><option value="inter">Subject-disjoint test</option><option value="intra">Random beat-split illustration</option></select></label></div>
+        <div class="table-wrap"><table><thead><tr><th>Configuration</th><th>Group</th><th>Macro-F1</th><th>Accuracy</th><th>Epochs</th></tr></thead><tbody id="experiments"></tbody></table></div></section>
+      </div>
+      <section class="card research-card" id="continuous-results" hidden>
+        <div class="card-heading"><div><h2>Continuous recording benchmark</h2><p id="continuous-meta"></p></div><label>Checkpoint<select id="continuous-model"></select></label></div>
+        <p id="continuous-summary"></p><div class="table-wrap"><table><thead><tr><th>Class</th><th>Reference beats</th><th>End-to-end recall (95% interval)</th><th>End-to-end precision</th><th>Retained recall</th><th>Matched specificity</th><th>Matched avg. precision</th></tr></thead><tbody id="continuous-rows"></tbody></table></div>
+        <p id="continuous-calibration"></p>
+        <p id="quality-benchmark"></p>
+      </section>
+    </section>
+    <footer>ECG research and education <span>Use de-identified recordings.</span></footer>
+  </main>
+</body>
+</html>
