@@ -92,3 +92,10 @@ Training and per-run artifacts are under `src/` and `runs/`. Run `python -m src.
 ## Deployment preparation
 
 Run `python scripts/stage_vercel.py vercel-release` to prepare the serving-only build. Enable production accounts and reviews by setting `ECG_DATABASE_URL` to a persistent PostgreSQL connection in Vercel. The GitHub repository contains the staging script and local Docker setup. Public deployment is pending.
+
+## Course reports
+
+| Phase | PDF | Editable Word document |
+| --- | --- | --- |
+| Phase 1 proposal | [PDF](docs/Phase1_Proposal.pdf) | [DOCX](docs/Phase1_Proposal.docx) |
+| Phase 2 report | [PDF](docs/Phase2_Report.pdf) | [DOCX](docs/Phase2_Report.docx) |

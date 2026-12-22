@@ -17,6 +17,5 @@ htmlcov/
 /results/logs/
 /results/tests.txt
 /docs/members.json
-/docs/Phase1_Proposal.*
-/docs/Phase2_Report.*
+/docs/*.pending.pdf
 /docs/Project Announcement.pdf
