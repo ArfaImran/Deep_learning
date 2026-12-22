@@ -2,8 +2,8 @@ FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 OPENBLAS_NUM_THREADS=1 ECG_ACCOUNT_DB=/var/lib/ecg/accounts.sqlite3
 WORKDIR /srv
-COPY requirements-serving.txt .
-RUN pip install -r requirements-serving.txt \
+COPY requirements.txt .
+RUN pip install -r requirements.txt \
     && groupadd --system ecg \
     && useradd --system --gid ecg ecg
 COPY app/ app/

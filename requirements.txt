@@ -1,18 +1,10 @@
---extra-index-url https://download.pytorch.org/whl/cpu
 argon2-cffi==25.1.0
 fastapi==0.165.0
-httpx==0.29.0
-matplotlib==3.11.2
 numpy==2.4.6
 onnxruntime==1.32.0
 pillow==13.0.0
 pydantic==2.14.4
 psycopg[binary]==3.3.10
-pytest==9.2.0
 python-multipart==0.0.34
-scikit-learn==1.9.1
 scipy==1.17.1
-torch==2.15.0+cpu; sys_platform != "darwin"
-torch==2.15.0; sys_platform == "darwin"
 uvicorn==0.55.0
-wfdb==5.10.0

@@ -27,12 +27,8 @@ def stage(output):
         target = output / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         copy2(ROOT / relative, target)
-    copy2(ROOT / "requirements-serving.txt", output / "requirements.txt")
-    (output / ".python-version").write_text("3.12\n", encoding="utf-8")
-    (output / "vercel.json").write_text(
-        '{"$schema":"https://openapi.vercel.sh/vercel.json","framework":"fastapi"}\n',
-        encoding="utf-8",
-    )
+    for name in ("requirements.txt", ".python-version", "vercel.json"):
+        copy2(ROOT / name, output / name)
 
 
 if __name__ == "__main__":

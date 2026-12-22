@@ -1,0 +1,9 @@
+-r requirements.txt
+--extra-index-url https://download.pytorch.org/whl/cpu
+httpx==0.29.0
+matplotlib==3.11.2
+pytest==9.2.0
+scikit-learn==1.9.1
+torch==2.15.0+cpu; sys_platform != "darwin"
+torch==2.15.0; sys_platform == "darwin"
+wfdb==5.10.0

@@ -20,7 +20,7 @@ Use Python 3.11 or 3.12. From the repository root, create a virtual environment,
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements-serving.txt
+.venv\Scripts\python.exe -m pip install -r requirements.txt
 .venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
@@ -68,7 +68,7 @@ The continuous benchmark includes detector misses and unmatched predictions. Thr
 The raw and processed data stay outside Git. Download the [MIT-BIH Arrhythmia Database](https://physionet.org/content/mitdb/1.0.0/) from PhysioNet, distributed under the [Open Data Commons Attribution License 1.0](https://opendatacommons.org/licenses/by/1-0/), then prepare the processed samples.
 
 ```sh
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-research.txt
 python -c "import wfdb; wfdb.dl_database('mitdb', dl_dir='data/mitdb')"
 python -m src.data
 python -m pytest -q
@@ -91,7 +91,7 @@ Training and per-run artifacts are under `src/` and `runs/`. Run `python -m src.
 
 ## Deployment preparation
 
-Run `python scripts/stage_vercel.py vercel-release` to prepare the serving-only build. Enable production accounts and reviews by setting `ECG_DATABASE_URL` to a persistent PostgreSQL connection in Vercel. The GitHub repository contains the staging script and local Docker setup. Public deployment is pending.
+Import the repository root as a FastAPI project or run `python scripts/stage_vercel.py vercel-release` to prepare a serving-only directory for a CLI deployment. The root pins Python 3.12, and `requirements.txt` contains only inference and application dependencies. Set `ECG_DATABASE_URL` to a persistent PostgreSQL connection in Vercel for production accounts and reviews.
 
 ## Course reports
 
