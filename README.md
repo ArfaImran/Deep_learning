@@ -101,3 +101,8 @@ For a shared academic evaluation deployment without PostgreSQL, configure a rand
 | --- | --- | --- |
 | Phase 1 proposal | [PDF](docs/Phase1_Proposal.pdf) | [DOCX](docs/Phase1_Proposal.docx) |
 | Phase 2 report | [PDF](docs/Phase2_Report.pdf) | [DOCX](docs/Phase2_Report.docx) |
+
+## Presentation and demonstration
+
+- [Project defense slides (PowerPoint)](docs/Heartbeat_Presentation.pptx)
+- [Recorded live application walkthrough (WebM)](docs/Heartbeat_Demonstration.webm)
