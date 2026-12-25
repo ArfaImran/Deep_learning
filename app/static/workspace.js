@@ -7,7 +7,7 @@ const colors = { N:"#516e89", S:"#a65b0a", V:"#b43c50", F:"#7447a8" };
 const pageSize = 15;
 const state = { result:null, name:"", beat:null, view:"signal", offset:0, page:0, research:null,
   busy:false, reviewed:new Set(), accountMode:"login", account:null, accountEpoch:0, source:"reference",
-  resultSource:null };
+  resultSource:null, evaluation:false };
 const annotations = new Map();
 
 function node(tag, value, className) {
@@ -83,6 +83,18 @@ function accountRequest(action, body) {
   });
 }
 
+function configureEvaluation(enabled) {
+  state.evaluation = Boolean(enabled);
+  byId("evaluation-access").hidden = !enabled;
+  byId("evaluation-notice").hidden = !enabled;
+  byId("account-mode").hidden = enabled;
+  for (const button of document.querySelectorAll('#navigation [data-page="cases"], #navigation [data-page="subjects"], #navigation [data-page="settings"]')) {
+    button.hidden = enabled;
+  }
+  byId("save-case").hidden = enabled;
+  byId("run-subject").closest("label").hidden = enabled;
+}
+
 function setAccount(username) {
   state.account = username;
   state.accountEpoch++;
@@ -112,7 +124,7 @@ function setAccount(username) {
   showPage("analysis");
   loadLibrary();
   loadModels();
-  loadSubjects();
+  if (!state.evaluation) loadSubjects();
   updateService();
 }
 
@@ -755,6 +767,7 @@ byId("account-form").addEventListener("submit", async (event) => {
     const result = await accountRequest(state.accountMode, {
       username:byId("username").value.trim(), password:byId("password").value,
     });
+    configureEvaluation(result.evaluation);
     byId("account-form").reset();
     setAccount(result.username);
   } catch (error) {
@@ -804,5 +817,6 @@ async function loadLibrary() {
 }
 
 request("/api/account/session").then((session) => {
+  configureEvaluation(session.evaluation);
   if (session.username) setAccount(session.username);
 }).catch((error) => accountMessage(error.message, true));

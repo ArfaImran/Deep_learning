@@ -93,6 +93,8 @@ Training and per-run artifacts are under `src/` and `runs/`. Run `python -m src.
 
 Import the repository root as a FastAPI project or run `python scripts/stage_vercel.py vercel-release` to prepare a serving-only directory for a CLI deployment. The root pins Python 3.12, and `requirements.txt` contains only inference and application dependencies. Set `ECG_DATABASE_URL` to a persistent PostgreSQL connection in Vercel for production accounts and reviews.
 
+For a shared academic evaluation deployment without PostgreSQL, configure a random secret `ECG_EVALUATION_SESSION_KEY` in Vercel. Sign in with `admin` / `admin` to access analysis and exports. Registration, password changes and persistent review storage are unavailable in this mode. Use public or de-identified research recordings only. Remove the evaluation secret when enabling individual database-backed accounts.
+
 ## Course reports
 
 | Phase | PDF | Editable Word document |

@@ -1,6 +1,7 @@
 """Account and session storage for local and hosted workspaces."""
 
 import hashlib
+import hmac
 import os
 import secrets
 import sqlite3
@@ -59,7 +60,7 @@ def settings():
     if dsn:
         return dsn, True
     if os.getenv("VERCEL"):
-        raise HTTPException(503, "The account database is unavailable.")
+        raise HTTPException(503, "Persistent account and review storage requires a database.")
     return os.getenv("ECG_ACCOUNT_DB", ".workspace/accounts.sqlite3"), False
 
 
@@ -103,8 +104,28 @@ def token_hash(value):
     return hashlib.sha256(value.encode("ascii")).hexdigest()
 
 
+def evaluation_key():
+    if os.getenv("VERCEL") and not os.getenv("ECG_DATABASE_URL"):
+        return os.getenv("ECG_EVALUATION_SESSION_KEY", "")
+    return ""
+
+
+def evaluation_signature(key, payload):
+    return hmac.new(key.encode(), payload.encode(), hashlib.sha256).hexdigest()
+
+
 def signed_in_user(request):
     token = request.cookies.get(SESSION_COOKIE, "")
+    key = evaluation_key()
+    if key:
+        parts = token.split(".")
+        if len(parts) != 3 or len(token) > 150 or not token.isascii():
+            return None
+        expires, nonce, signature = parts
+        if not expires.isdecimal() or len(expires) > 12 or int(expires) <= time.time():
+            return None
+        expected = evaluation_signature(key, expires + "." + nonce)
+        return "admin" if hmac.compare_digest(signature, expected) else None
     if len(token) != 43 or not token.isascii():
         return None
     with database() as query:
@@ -156,12 +177,14 @@ def issue_session(request, response, handle):
 
 @router.get("/session")
 def session(request: Request):
-    return {"username": signed_in_user(request)}
+    return {"username": signed_in_user(request), "evaluation": bool(evaluation_key())}
 
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)
 def register(credentials: Credentials, request: Request, response: Response):
     same_origin_write(request)
+    if evaluation_key():
+        raise HTTPException(503, "Registration requires a database. Use the evaluation account.")
     handle = credentials.username.lower()
     if len(credentials.password) < 12:
         raise HTTPException(422, "Use a password with at least 12 characters.")
@@ -179,6 +202,15 @@ def register(credentials: Credentials, request: Request, response: Response):
 def login(credentials: Credentials, request: Request, response: Response):
     same_origin_write(request)
     handle = credentials.username.lower()
+    key = evaluation_key()
+    if key:
+        if handle != "admin" or not hmac.compare_digest(credentials.password.encode(), b"admin"):
+            raise HTTPException(401, "Check your username and password.")
+        payload = f"{int(time.time()) + SESSION_SECONDS}.{secrets.token_urlsafe(24)}"
+        token = payload + "." + evaluation_signature(key, payload)
+        response.set_cookie(SESSION_COOKIE, token, max_age=SESSION_SECONDS, httponly=True,
+                            secure=True, samesite="lax")
+        return {"username": handle, "evaluation": True}
     limit_attempts(request, handle, "login")
     with database() as query:
         row = query("SELECT password_hash FROM accounts WHERE handle = ?", (handle,)).fetchone()
@@ -194,6 +226,8 @@ def login(credentials: Credentials, request: Request, response: Response):
 @router.post("/password")
 def change_password(credentials: PasswordChange, request: Request, response: Response):
     same_origin_write(request)
+    if evaluation_key():
+        raise HTTPException(503, "Password changes require a database.")
     handle = signed_in_user(request)
     if handle is None:
         raise HTTPException(401, "Sign in before changing the password.")
@@ -218,7 +252,7 @@ def change_password(credentials: PasswordChange, request: Request, response: Res
 def logout(request: Request, response: Response):
     same_origin_write(request)
     token = request.cookies.get(SESSION_COOKIE, "")
-    if len(token) == 43 and token.isascii():
+    if not evaluation_key() and len(token) == 43 and token.isascii():
         with database() as query:
             query("DELETE FROM sessions WHERE token_hash = ?", (token_hash(token),))
     response.delete_cookie(SESSION_COOKIE, httponly=True, samesite="lax",

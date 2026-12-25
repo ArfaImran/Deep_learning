@@ -51,10 +51,12 @@
         <button class="primary" type="submit" id="account-submit">Sign in</button>
       </form>
       <p id="account-status" class="status" aria-live="polite" hidden></p>
+      <p id="evaluation-access" hidden>Evaluation access: username <strong>admin</strong>, password <strong>admin</strong>. Use public or de-identified research ECGs only.</p>
       <button class="text-button" type="button" id="account-mode">Create an account</button>
     </div>
   </section>
   <main id="workspace" hidden>
+    <p id="evaluation-notice" class="status" hidden>Evaluation access · Review data stays in this browser session. Export your findings before signing out or refreshing.</p>
     <section id="page-analysis">
       <header class="page-header">
         <div><h1>ECG recording review</h1><p>Inspect detected beats, review withheld predictions, and prepare a review report. Research use with de-identified ECGs.</p></div>
